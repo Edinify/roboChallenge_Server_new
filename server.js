@@ -19,7 +19,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'robocode_secret_jwt_key_2026_super
 const MONGO_URI = process.env.MONGO_URI || '';
 
 app.use(cors({
-  origin: ['http://localhost:5173', 'https://www.robotchallenge.az'],
+  origin: ['http://localhost:5173', 'https://www.robotchallenge.az','https://robochallenge-site.onrender.com/'],
 }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
