@@ -97,7 +97,7 @@ jobs:
           docker push "${IMAGE}:latest"
 
           echo "image=${IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-
+# 
   deploy:
     needs: build
     if: github.ref == 'refs/heads/production'
