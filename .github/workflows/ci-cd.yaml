@@ -40,7 +40,7 @@ jobs:
           file: ./Dockerfile
           pull: true
           load: true
-          tags: api-node:test
+          tags: roboChallenge:server
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
