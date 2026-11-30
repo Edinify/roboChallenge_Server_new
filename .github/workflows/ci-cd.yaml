@@ -10,8 +10,10 @@ permissions:
   packages: write
 
 jobs:
-  install:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.push.outputs.image }}
     steps:
       - name: Get repository files
         uses: actions/checkout@v4
@@ -80,6 +82,7 @@ jobs:
           password: ${{secrets.GHCR_PAT}}      
 
       - name: Tag and push images
+        id: push
         run: | 
           OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
           VERSION=$(node -p "require('./package.json').version")
@@ -90,3 +93,39 @@ jobs:
 
           docker push "${IMAGE}:${GITHUB_SHA}"
           docker push "${IMAGE}:${VERSION}"
+
+          echo "image=${IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}
+      KUBECONFIG: /home/runner/.kube/config
+
+    steps:
+      - name: Restore kubeconfig
+        env:
+          KUBECONFIG_DATA: ${{ secrets.DO_KUBECONFIG_RAW }}
+        run: |
+          mkdir -p "$(dirname "$KUBECONFIG")"
+          printf '%s' "$KUBECONFIG_DATA" > "$KUBECONFIG"
+          chmod 600 "$KUBECONFIG"
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'v1.27.4'
+
+      - name: Verify cluster access
+        run: |
+          test -n "$IMAGE"
+          kubectl cluster-info
+          kubectl get nodes
+
+      - name: Deploy backend to K3s
+        run: |
+          echo "Deploying image: $IMAGE"
+          kubectl set image deployment/backend backend="$IMAGE"
+          kubectl rollout status deployment/backend --timeout=180s
