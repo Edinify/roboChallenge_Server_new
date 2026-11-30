@@ -19,7 +19,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test:container": "node scripts/container-smoke-test.js"
+    "robo:container": "node scripts/container-smoke-test.js"
   },
   "devDependencies": {
     "vite": "^8.3.8"
