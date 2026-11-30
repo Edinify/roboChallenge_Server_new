@@ -26,7 +26,8 @@ RUN npm install --global npm@latest
 
 RUN addgroup -S app && adduser -S app -G app
 
-RUN mkdir -p /usr/app/node_modules/.vite && chown -R app:app /usr/app/node_modules/.vite
+RUN mkdir -p /usr/app/.data /usr/app/node_modules/.vite && \
+  chown app:app /usr/app/.data /usr/app/node_modules/.vite
 
 USER app
 
