@@ -23,11 +23,9 @@ jobs:
 
 
       - name: install dependencies
-        working-directory: src
         run: npm ci
 
       - name: Run tests
-        working-directory: src
         run: npm test
       
       - name: Set up Docker Buildx
@@ -95,3 +93,4 @@ jobs:
 
           docker push "${IMAGE}:${GITHUB_SHA}"
           docker push "${IMAGE}:${VERSION}"
+
