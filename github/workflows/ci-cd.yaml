@@ -1,0 +1,97 @@
+name: First CI
+
+on:
+  push:
+    branches:
+     - production
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+
+      - name: install dependencies
+        working-directory: src
+        run: npm ci
+
+      - name: Run tests
+        working-directory: src
+        run: npm test
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          pull: true
+          load: true
+          tags: api-node:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Generate SBOM (CycloneDX) with Syft
+        uses: anchore/sbom-action@v0
+        with: 
+          path: ./src
+          format: cyclonedx-json
+          upload-artifact: true
+          artifact-name: sbom-src-cyclonedx
+
+      - name: Install Syft
+        run: curl -sSfL https://get.anchore.io/syft | sudo sh -s -- -b /usr/local/bin
+
+      - name: Start app container
+        run: docker run -detach --name api-under-test --publish 3000:3000 api-node:test
+      
+      - name: Check app responds
+        run: |
+          npm run test:container || {
+            docker logs api-under-test
+            exit 1
+          }
+
+      - name: Clean up app container
+        if: always()
+        run: docker rm --force api-under-test || true
+
+      - name: Scan image for critical vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: api-node:test
+          format: table
+          exit-code: '1'
+          severity: CRITICAL
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with: 
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{secrets.GHCR_PAT}}      
+
+      - name: Tag and push images
+        run: | 
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          VERSION=$(node -p "require('./src/package.json').version")
+          IMAGE="ghcr.io/${OWNER}/api-node"
+
+          docker tag api-node:test "${IMAGE}:${GITHUB_SHA}"
+          docker tag api-node:test "${IMAGE}:${VERSION}"
+
+          docker push "${IMAGE}:${GITHUB_SHA}"
+          docker push "${IMAGE}:${VERSION}"
