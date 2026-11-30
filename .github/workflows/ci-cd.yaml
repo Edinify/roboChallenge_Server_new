@@ -22,9 +22,14 @@ jobs:
           node-version: 24
 
 
-      - name: Install dependencies
+      - name: install dependencies
+        working-directory: src
         run: npm ci
 
+      - name: Run tests
+        working-directory: src
+        run: npm test
+      
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -35,14 +40,14 @@ jobs:
           file: ./Dockerfile
           pull: true
           load: true
-          tags: api-node:test
+          tags: api-node:robo
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Generate SBOM (CycloneDX) with Syft
         uses: anchore/sbom-action@v0
         with: 
-          path: .
+          path: ./src
           format: cyclonedx-json
           upload-artifact: true
           artifact-name: sbom-src-cyclonedx
@@ -51,8 +56,8 @@ jobs:
         run: curl -sSfL https://get.anchore.io/syft | sudo sh -s -- -b /usr/local/bin
 
       - name: Start app container
-        run: docker run -detach --name api-under-test --publish 3000:3000 api-node:test
-
+        run: docker run -detach --name api-under-test --publish 3000:3000 api-node:robo
+      
       - name: Check app responds
         run: |
           npm run test:container || {
@@ -67,7 +72,7 @@ jobs:
       - name: Scan image for critical vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: api-node:test
+          image-ref: api-node:robo
           format: table
           exit-code: '1'
           severity: CRITICAL
@@ -82,11 +87,11 @@ jobs:
       - name: Tag and push images
         run: | 
           OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
-          VERSION=$(node -p "require('./package.json').version")
+          VERSION=$(node -p "require('./src/package.json').version")
           IMAGE="ghcr.io/${OWNER}/api-node"
 
-          docker tag api-node:test "${IMAGE}:${GITHUB_SHA}"
-          docker tag api-node:test "${IMAGE}:${VERSION}"
+          docker tag api-node:robo "${IMAGE}:${GITHUB_SHA}"
+          docker tag api-node:robo "${IMAGE}:${VERSION}"
 
           docker push "${IMAGE}:${GITHUB_SHA}"
           docker push "${IMAGE}:${VERSION}"
