@@ -90,9 +90,11 @@ jobs:
 
           docker tag api-node:robo "${IMAGE}:${GITHUB_SHA}"
           docker tag api-node:robo "${IMAGE}:${VERSION}"
+          docker tag api-node:robo "${IMAGE}:latest"
 
           docker push "${IMAGE}:${GITHUB_SHA}"
           docker push "${IMAGE}:${VERSION}"
+          docker push "${IMAGE}:latest"
 
           echo "image=${IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
