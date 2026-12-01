@@ -568,7 +568,7 @@ function requireAdmin(req, res, next) {
 }
 
 // Site content
-app.get('/api/site-content', async (_req, res) => {
+app.get('/api-new/site-content', async (_req, res) => {
   try {
     const content = await db.getSiteContent();
     res.json({ success: true, content });
@@ -577,7 +577,7 @@ app.get('/api/site-content', async (_req, res) => {
   }
 });
 
-app.put('/api/admin/site-content', requireAdmin, async (req, res) => {
+app.put('/api-new/admin/site-content', requireAdmin, async (req, res) => {
   try {
     const updated = await db.updateSiteContent(req.body);
     res.json({ success: true, message: 'Sayt məlumatları uğurla yeniləndi.', content: updated });
@@ -586,7 +586,7 @@ app.put('/api/admin/site-content', requireAdmin, async (req, res) => {
   }
 });
 
-app.get('/api/competitions', (_req, res) => {
+app.get('/api-new/competitions', (_req, res) => {
   res.json({ success: true, data: COMPETITIONS });
 });
 
@@ -594,7 +594,7 @@ app.get('/api/competitions', (_req, res) => {
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@robotchallenge.az';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin2026';
 
-app.post('/api/admin/login', (req, res) => {
+app.post('/api-new/admin/login', (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Məlumatları daxil edin.' });
 
@@ -615,7 +615,7 @@ app.post('/api/admin/login', (req, res) => {
   return res.status(401).json({ error: 'Admin email və ya şifrəsi yanlışdır.' });
 });
 
-app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
+app.get('/api-new/admin/stats', requireAdmin, async (_req, res) => {
   try {
     const mentors = await db.getAllMentors();
     const teams = await db.getAllTeams();
@@ -649,7 +649,7 @@ app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
   }
 });
 
-app.get('/api/admin/mentors', requireAdmin, async (_req, res) => {
+app.get('/api-new/admin/mentors', requireAdmin, async (_req, res) => {
   try {
     const mentors = await db.getAllMentors();
     const teams = await db.getAllTeams();
@@ -669,7 +669,7 @@ app.get('/api/admin/mentors', requireAdmin, async (_req, res) => {
   }
 });
 
-app.put('/api/admin/mentors/:id', requireAdmin, async (req, res) => {
+app.put('/api-new/admin/mentors/:id', requireAdmin, async (req, res) => {
   try {
     const updated = await db.updateMentor(req.params.id, req.body);
     res.json({ success: true, mentor: updated });
@@ -678,7 +678,7 @@ app.put('/api/admin/mentors/:id', requireAdmin, async (req, res) => {
   }
 });
 
-app.delete('/api/admin/mentors/:id', requireAdmin, async (req, res) => {
+app.delete('/api-new/admin/mentors/:id', requireAdmin, async (req, res) => {
   try {
     await db.deleteMentor(req.params.id);
     res.json({ success: true, message: 'Mentor silindi.' });
@@ -687,7 +687,7 @@ app.delete('/api/admin/mentors/:id', requireAdmin, async (req, res) => {
   }
 });
 
-app.get('/api/admin/teams', requireAdmin, async (_req, res) => {
+app.get('/api-new/admin/teams', requireAdmin, async (_req, res) => {
   try {
     const teams = await db.getAllTeams();
     res.json({ success: true, teams });
@@ -696,7 +696,7 @@ app.get('/api/admin/teams', requireAdmin, async (_req, res) => {
   }
 });
 
-app.put('/api/admin/teams/:id', requireAdmin, async (req, res) => {
+app.put('/api-new/admin/teams/:id', requireAdmin, async (req, res) => {
   try {
     const updated = await db.updateTeam(req.params.id, req.body);
     res.json({ success: true, team: updated });
@@ -705,7 +705,7 @@ app.put('/api/admin/teams/:id', requireAdmin, async (req, res) => {
   }
 });
 
-app.patch('/api/admin/teams/:id/status', requireAdmin, async (req, res) => {
+app.patch('/api-new/admin/teams/:id/status', requireAdmin, async (req, res) => {
   try {
     const { status } = req.body;
     const updated = await db.updateTeam(req.params.id, { status });
@@ -715,7 +715,7 @@ app.patch('/api/admin/teams/:id/status', requireAdmin, async (req, res) => {
   }
 });
 
-app.delete('/api/admin/teams/:id', requireAdmin, async (req, res) => {
+app.delete('/api-new/admin/teams/:id', requireAdmin, async (req, res) => {
   try {
     await db.deleteTeam(req.params.id);
     res.json({ success: true, message: 'Komanda silindi.' });
@@ -725,7 +725,7 @@ app.delete('/api/admin/teams/:id', requireAdmin, async (req, res) => {
 });
 
 // Template presentation download
-app.get('/api/template/presentation', (_req, res) => {
+app.get('/api-new/template/presentation', (_req, res) => {
   const sampleTemplateContent = `ROBOTCHALLENGE AZERBAIJAN - TƏQDİMAT ŞABLONU\n======================================================\nSayt: https://www.robotchallenge.az\nBaku Crystal Hall, 13-14 İyun 2026\n\nKomanda adı, robotun quruluşu, alqoritmi və sınaq videosu barədə məlumatları daxil edib PDF/PPTX formatında portala yükləyin.`;
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="RobotChallenge_Teqdimat_Shablonu.txt"');
@@ -733,7 +733,7 @@ app.get('/api/template/presentation', (_req, res) => {
 });
 
 // Mentor Registration
-app.post('/api/auth/register', async (req, res) => {
+app.post('/api-new/auth/register', async (req, res) => {
   try {
     let { firstName, lastName, fatherName, fullName, birthDate, finCode, countryCity, school, course, phone, gmail, password } = req.body;
 
@@ -833,7 +833,7 @@ app.post('/api/auth/register', async (req, res) => {
 });
 
 // Mentor Login
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api-new/auth/login', async (req, res) => {
   try {
     const { gmail, password } = req.body;
     if (!gmail || !password) {
@@ -870,7 +870,7 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 // Current Mentor
-app.get('/api/auth/me', requireAuth, async (req, res) => {
+app.get('/api-new/auth/me', requireAuth, async (req, res) => {
   try {
     const mentor = await db.findMentorById(req.user.id);
     if (!mentor) return res.status(404).json({ error: 'Mentor tapılmadı.' });
@@ -881,7 +881,7 @@ app.get('/api/auth/me', requireAuth, async (req, res) => {
 });
 
 // Get Mentor's Teams
-app.get('/api/teams', requireAuth, async (req, res) => {
+app.get('/api-new/teams', requireAuth, async (req, res) => {
   try {
     const teams = await db.getTeamsByMentor(req.user.id);
     return res.json({ success: true, teams });
@@ -1070,7 +1070,7 @@ async function validateTeamData(body, editingTeamId = null) {
 }
 
 // Create Team
-app.post('/api/teams', requireAuth, async (req, res) => {
+app.post('/api-new/teams', requireAuth, async (req, res) => {
   try {
     const { error, cleanedData } = await validateTeamData(req.body, null);
     if (error) return res.status(400).json({ error });
@@ -1091,7 +1091,7 @@ app.post('/api/teams', requireAuth, async (req, res) => {
 });
 
 // Update Team
-app.put('/api/teams/:id', requireAuth, async (req, res) => {
+app.put('/api-new/teams/:id', requireAuth, async (req, res) => {
   try {
     const teamId = req.params.id;
     const existingTeam = await db.getTeamById(teamId);
@@ -1117,7 +1117,7 @@ app.put('/api/teams/:id', requireAuth, async (req, res) => {
 });
 
 // Delete Team
-app.delete('/api/teams/:id', requireAuth, async (req, res) => {
+app.delete('/api-new/teams/:id', requireAuth, async (req, res) => {
   try {
     const teamId = req.params.id;
     const existingTeam = await db.getTeamById(teamId);
