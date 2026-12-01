@@ -302,9 +302,11 @@ let isMongoConnected = false;
 let fallbackStore = loadFallbackData();
 
 async function initDatabase() {
+  console.log(process.env.MONGODB_USERNAME,process.env.MONGODB_PASSWORD)
   if (MONGO_URI) {
     try {
-      await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 2000 });
+      await mongoose.connect(`mongodb://${process.env.MONGODB_USERNAME}:${process.env.MONGODB_PASSWORD}@10.43.208.2:27017/robotchallengenew?authSource=admin`, 
+        { serverSelectionTimeoutMS: 2000 });
       isMongoConnected = true;
       console.log('✅ Connected to MongoDB via Mongoose.');
     } catch (err) {
