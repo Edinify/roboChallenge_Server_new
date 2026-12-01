@@ -17,7 +17,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'robocode_secret_jwt_key_2026_super_secure';
 const MONGO_URI = process.env.MONGO_URI || '';
-
+// 
 app.use(cors({
   origin: [
     'http://localhost:5173',
