@@ -373,7 +373,7 @@ const db = {
       const updated = await SiteContent.findOneAndUpdate(
         {},
         { content: newContent, updatedAt: new Date() },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       ).lean();
       return updated.content;
     }
@@ -434,7 +434,7 @@ const db = {
 
   async updateMentor(id, updateData) {
     if (isMongoConnected) {
-      return await Mentor.findByIdAndUpdate(id, updateData, { new: true }).select('-password').lean();
+      return await Mentor.findByIdAndUpdate(id, updateData, { returnDocument: 'after' }).select('-password').lean();
     }
     const idx = fallbackStore.mentors.findIndex(m => m._id.toString() === id.toString());
     if (idx === -1) return null;
@@ -513,7 +513,7 @@ const db = {
       return await Team.findByIdAndUpdate(
         teamId,
         { ...updateData, updatedAt: new Date() },
-        { new: true }
+        { returnDocument: 'after' }
       ).lean();
     }
     const index = fallbackStore.teams.findIndex(t => t._id.toString() === teamId.toString());
